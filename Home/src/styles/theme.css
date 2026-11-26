@@ -71,13 +71,13 @@ button, input { font-family: inherit; }
   flex-direction: column;
   gap: 22px;
 }
-
+ 
 .page-status {
   padding: 40px 20px;
   text-align: center;
   color: var(--muted);
 }
-
+ 
 .page-error {
   margin: 0;
   padding: 10px 14px;
@@ -86,7 +86,7 @@ button, input { font-family: inherit; }
   color: #8a3310;
   font-weight: 600;
 }
-
+ 
 /* ---------- Buttons ---------- */
 .btn {
   height: 48px;
@@ -99,24 +99,24 @@ button, input { font-family: inherit; }
   text-transform: uppercase;
   cursor: pointer;
 }
-
+ 
 .btn--outline {
   border: 2px solid var(--olive-900);
   background: transparent;
   color: var(--olive-900);
 }
-
+ 
 .btn--dark {
   border: none;
   background: var(--olive-900);
   color: var(--gold-500);
 }
-
+ 
 .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
-
+ 
 /* Hidden on screen but read by screen readers */
 .visually-hidden {
   position: absolute;

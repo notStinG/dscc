@@ -3,7 +3,7 @@ import HomePage from './pages/HomePage.jsx';
 import PlanPage from './pages/PlanPage.jsx';
 import StatsPage from './pages/StatsPage.jsx';
 
-// Placeholder pages until you build them.
+// Placeholder pages 
 function ComingSoon({ title }) {
   return (
     <main style={{ padding: 24 }}>
