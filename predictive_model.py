@@ -1,6 +1,4 @@
 import os
-import joblib
-import pandas as pd
 
 MODEL_PATH = os.path.join(os.path.dirname(__file__), "ippt_models.joblib")
 
@@ -11,8 +9,8 @@ _bundle = None
 
 
 def _load():
-    """Load the models on first use, so a problem with the model file cannot
-    stop the whole app from starting."""
+    """Load the models on first use, so a pr stop the whole app from starting"""
+    import joblib
     global _bundle
     if _bundle is None:
         _bundle = joblib.load(MODEL_PATH)
@@ -23,6 +21,7 @@ def predict_future_scores(user):
     """user: dict with age, current_pushups, current_situps,
     current_runtime (seconds), training_frequency (planned sessions per
     week), training_duration (weeks), adherence_pct (0-100)."""
+    import pandas as pd
     bundle = _load()
     features, models = bundle["features"], bundle["models"]
 

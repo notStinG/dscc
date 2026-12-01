@@ -1,6 +1,6 @@
 """
 Glue between the database, the IPPT scoring tables and the JSON shapes the
-React app expects (see Home/src/api/mockApi.js for the contract).
+React app expects (see Home/src/api/index.js for the contract).
 """
 
 import calendar
