@@ -83,3 +83,34 @@ export async function getStats() {
   await wait(400);
   return structuredClone({ username: db.user.username, ...db.stats });
 }
+
+// Rough stand-in for the IPPT tables, only so the mock card moves when
+// the steppers change. The real points come from the back end.
+const mockRepPoints = (reps) => Math.max(0, Math.min(25, Math.round((reps / 60) * 25)));
+const mockRunPoints = (sec) => Math.max(0, Math.min(50, Math.round(((1100 - sec) / (1100 - 510)) * 50)));
+
+function mockStation(current, predicted, toPoints, maxPts) {
+  return {
+    current,
+    predicted,
+    currentPts: toPoints(current),
+    predictedPts: toPoints(predicted),
+    maxPts,
+  };
+}
+
+export async function getPrediction() {
+  await wait(500);
+  const { pushUps, sitUps, runSeconds } = db.stations;
+  return structuredClone({
+    stations: {
+      pushUps: mockStation(pushUps, Math.min(60, pushUps + 3), mockRepPoints, 25),
+      sitUps: mockStation(sitUps, Math.min(60, sitUps + 3), mockRepPoints, 25),
+      runSeconds: mockStation(runSeconds, Math.max(480, runSeconds - 20), mockRunPoints, 50),
+    },
+    assumptions: { weeks: 4, sessionsPerWeek: 5, adherencePct: 80, usedDefaults: false },
+    note:
+      'Beta estimate only. Not a guarantee of your IPPT result. ' +
+      'Accuracy will improve as real training data is collected.',
+  });
+}

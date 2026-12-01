@@ -43,6 +43,11 @@ export const requestPlanChange = ({ reasons, other }) =>
 
 export const getStats = () => request('/stats');
 
+/* Prediction */
+
+export const getPrediction = () => request('/prediction');
+
+
 /* Wake-up */
 
 export function wakeBackend() {

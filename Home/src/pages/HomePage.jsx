@@ -1,17 +1,27 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Header from '../components/Header.jsx';
 import BottomNav from '../components/BottomNav.jsx';
 import ScoreCard from '../components/ScoreCard.jsx';
 import StationStepper from '../components/StationStepper.jsx';
+import PredictionCard from '../components/PredictionCard.jsx';
 import { getHomeData, updateStations } from '../api/index.js';
 import { formatRunTime, getGreeting } from '../utils/format.js';
 import './HomePage.css';
+
+// Wait this long after the last stepper tap before asking for a new prediction
+const PREDICTION_DELAY_MS = 800;
 
 export default function HomePage() {
   // 1. State: what the page needs to remember
   const [data, setData] = useState(null);     // everything from the API
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [predictionKey, setPredictionKey] = useState(0); // bump to refresh the prediction
+  const predictionTimer = useRef(null);
+
+// Stop a pending refresh if the user leaves the page
+  useEffect(() => () => clearTimeout(predictionTimer.current), []);
+
 
   // 2. Load data once, when the page first appears
   useEffect(() => {
@@ -25,7 +35,16 @@ export default function HomePage() {
   function handleStationChange(key, newValue) {
     const nextStations = { ...data.stations, [key]: newValue };
     setData({ ...data, stations: nextStations });
-    updateStations(nextStations).catch(() => setError('Could not save. Check your connection.'));
+    updateStations(nextStations)
+      .then(() => {
+        // Several quick taps only trigger one refresh, after the last save
+        clearTimeout(predictionTimer.current);
+        predictionTimer.current = setTimeout(
+          () => setPredictionKey((k) => k + 1),
+          PREDICTION_DELAY_MS,
+        );
+      })
+      .catch(() => setError('Could not save. Check your connection.'));
   }
 
   // 4. Loading and error states
@@ -80,6 +99,8 @@ export default function HomePage() {
             />
           </div>
         </section>
+
+        <PredictionCard refreshKey={predictionKey} />
 
         <a className="home__book" href="https://www.ns.gov.sg/web/profiles/nsman/ippt-and-ns-fit" target="_blank" rel="noreferrer">
           Book your IPPT now! ↗

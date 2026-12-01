@@ -1,0 +1,148 @@
+.prediction {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Dim slightly while a fresh prediction loads */
+.prediction[aria-busy='true'] .prediction__rows {
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+
+.prediction__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.prediction__beta {
+  border: 1px solid var(--khaki-400);
+  color: var(--muted);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+
+.prediction__status {
+  margin: 0;
+  color: var(--muted);
+}
+
+.prediction__error {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #f5ddd0;
+  color: #8a3310;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.prediction__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.prediction__row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.prediction__row--best {
+  margin: -6px -8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: #faf5e4;
+}
+
+.prediction__row-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.prediction__name {
+  font-weight: 700;
+}
+
+.prediction__tag {
+  background: var(--gold-500);
+  color: var(--ink);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.prediction__pts {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.prediction__pts strong {
+  color: var(--ink);
+}
+
+/* Two layers: predicted (light gold) behind current (gold) */
+.prediction__bar {
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background: #e6e1d1;
+  overflow: hidden;
+}
+
+.prediction__fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 5px;
+  transition: width 0.4s ease;
+}
+
+.prediction__fill--predicted {
+  background: #e8d49a;
+}
+
+.prediction__fill--current {
+  background: var(--gold-500);
+}
+
+.prediction__row-foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.prediction__gain {
+  color: var(--green-700);
+  font-weight: 600;
+}
+
+.prediction__assumptions,
+.prediction__note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.prediction__note {
+  font-size: 12px;
+  font-style: italic;
+}
