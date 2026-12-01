@@ -14,6 +14,8 @@ from claude_client import generate_plan
 from ippt_scoring import get_total_score
 from models import Plan, Result, User, db
 
+from ippt_scoring import get_pushup_score, get_run_score, get_situp_score
+from predictive_model import predict_future_scores
 SGT = ZoneInfo("Asia/Singapore")
 DEFAULT_AGE = 20            # used when a user has no age on file
 DEFAULT_RUN_SECONDS = 720   # 12:00, only used when a user has no results at all
@@ -29,10 +31,19 @@ EMPTY_FOCUS = {"station": "Your plan", "reason": "", "goal": "", "current": ""}
 
 
 # users, dates, scoring 
-
+def build_prediction(user):
+    {
+  "stations": {
+    "pushUps":    {"current": 36,  "predicted": 39,  "currentPts": 17, "predictedPts": 19, "maxPts": 25},
+    "sitUps":     {"current": 42,  "predicted": 45,  "currentPts": 18, "predictedPts": 20, "maxPts": 25},
+    "runSeconds": {"current": 730, "predicted": 710, "currentPts": 28, "predictedPts": 30, "maxPts": 50}
+  },
+  "assumptions": {"weeks": 6, "sessionsPerWeek": 4, "adherencePct": 80, "usedDefaults": False},
+  "note": "Beta estimate only..."
+}
+    
 def today_sg():
     return datetime.now(SGT).date()
-
 
 def get_demo_user():
     """The app has no login yet, so every request is about the first user."""
@@ -319,3 +330,79 @@ def request_plan_change(user, reasons, other):
     db.session.add(plan)
     db.session.commit()
     return plan_to_frontend(plan)
+
+# Prediction
+
+DEFAULT_PLAN_WEEKS = 6
+DEFAULT_SESSIONS_PER_WEEK = 3
+DEFAULT_ADHERENCE = 80
+
+
+def _plan_assumptions(plan):
+    """(weeks, sessions per week, adherence %, used defaults?) for the model."""
+    weeks = ((plan.plan_json or {}).get("weeks") or []) if plan else []
+    if not weeks:
+        return DEFAULT_PLAN_WEEKS, DEFAULT_SESSIONS_PER_WEEK, DEFAULT_ADHERENCE, True
+
+    training = [
+        [s for s in (w.get("sessions") or []) if s.get("type") != "rest"] for w in weeks
+    ]
+    duration = int(plan.plan_json.get("duration_weeks") or len(weeks))
+    per_week = round(sum(len(week) for week in training) / len(training))
+
+    # Sessions due so far: every earlier week, plus this week up to today
+    current = _week_index(plan, len(weeks))
+    today_rank = today_sg().weekday()  # Mon = 0, matches DAY_ORDER
+    due = [s for week in training[:current] for s in week]
+    due += [s for s in training[current] if _day_rank(s.get("day")) <= today_rank]
+    if due:
+        adherence = round(100 * sum(1 for s in due if s.get("done")) / len(due))
+    else:
+        adherence = DEFAULT_ADHERENCE
+
+    # Keep inside predictive_model's INPUT_LIMITS
+    return max(1, min(duration, 52)), max(0, min(per_week, 7)), adherence, False
+
+
+def build_prediction(user):
+    rows = _recent_results(user, 1)
+    latest = rows[0] if rows else _baseline(user)
+    age = _age(user)
+    weeks, per_week, adherence, used_defaults = _plan_assumptions(active_plan(user))
+
+    predicted = predict_future_scores({
+        "age": age,
+        "current_pushups": latest.pushups,
+        "current_situps": latest.situps,
+        "current_runtime": latest.run_seconds,
+        "training_frequency": per_week,
+        "training_duration": weeks,
+        "adherence_pct": adherence,
+    })
+
+    # key: (current value, predicted value, scoring function, max points)
+    stations = {
+        "pushUps": (latest.pushups, predicted["predicted_pushups"], get_pushup_score, 25),
+        "sitUps": (latest.situps, predicted["predicted_situps"], get_situp_score, 25),
+        "runSeconds": (latest.run_seconds, predicted["predicted_run_seconds"], get_run_score, 50),
+    }
+
+    return {
+        "stations": {
+            key: {
+                "current": current,
+                "predicted": pred,
+                "currentPts": score(age, current),
+                "predictedPts": score(age, pred),
+                "maxPts": max_pts,
+            }
+            for key, (current, pred, score, max_pts) in stations.items()
+        },
+        "assumptions": {
+            "weeks": weeks,
+            "sessionsPerWeek": per_week,
+            "adherencePct": adherence,
+            "usedDefaults": used_defaults,
+        },
+        "note": predicted["note"],
+    }

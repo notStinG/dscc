@@ -14,6 +14,18 @@ from services import (
     set_day_done,
 )
 
+from services import (
+    active_plan,
+    build_home,
+    build_prediction,
+    build_stats,
+    get_demo_user,
+    plan_to_frontend,
+    request_plan_change,
+    save_stations,
+    set_day_done,
+)
+
 ui = Blueprint("ui", __name__)
 
 
@@ -71,6 +83,15 @@ def plan_change():
             {"error": "AI plan generation is temporarily unavailable, please try again shortly."}
         ), 502
 
+@ui.get("/prediction")
+def prediction():
+    try:
+        return jsonify(build_prediction(get_demo_user()))
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    except Exception:
+        current_app.logger.exception("Prediction failed")
+        return jsonify({"error": "Score prediction is unavailable right now."}), 503
 
 @ui.get("/stats")
 def stats():
