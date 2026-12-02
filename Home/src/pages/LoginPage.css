@@ -1,0 +1,270 @@
+/* ---------- Top banner ---------- */
+.login-hero {
+  position: relative;
+  background: var(--olive-900);
+  padding: 12px 20px 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.login-hero__back {
+  align-self: flex-start;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--sand-100);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.login-hero__tag {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.18em;
+  color: #a9b394;
+}
+
+.login-hero__logo {
+  margin: 0;
+  font-family: var(--font-logo);
+  font-weight: 400;
+  font-size: 52px;
+  line-height: 1;
+  color: var(--gold-500);
+}
+
+.login-hero__sub {
+  margin: 4px 0 0;
+  color: var(--sand-100);
+  font-size: 16px;
+}
+
+/* Three gold chevrons in the corner, like rank stripes */
+.login-hero__stripes {
+  position: absolute;
+  right: 22px;
+  top: 22px;
+  display: flex;
+  flex-direction: column;
+  opacity: 0.85;
+}
+
+.login-hero__stripes span {
+  width: 26px;
+  height: 26px;
+  margin-bottom: -14px;
+  border: 5px solid var(--gold-500);
+  border-bottom: none;
+  border-right: none;
+  transform: rotate(45deg);
+}
+
+/* ---------- Body ---------- */
+.login {
+  flex-grow: 1;
+  padding: 0 20px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Log in / Sign up switch, overlapping the banner */
+.login__tabs {
+  margin-top: -22px;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  gap: 4px;
+  background: var(--white);
+  border: 1px solid var(--khaki-300);
+  border-radius: var(--radius-button);
+  box-shadow: 0 4px 14px rgba(38, 49, 31, 0.12);
+}
+
+.login__tab {
+  height: 44px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.login__tab.is-active {
+  background: var(--olive-900);
+  color: var(--gold-500);
+}
+
+/* Sign-up step indicator */
+.login__steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  gap: 18px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.login__steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.login__steps span {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--khaki-400);
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+}
+
+.login__steps .is-current { color: var(--ink); }
+.login__steps .is-current span { background: var(--gold-500); border-color: var(--gold-500); color: var(--olive-900); }
+.login__steps .is-done span { background: var(--olive-900); border-color: var(--olive-900); color: var(--gold-500); }
+
+/* ---------- Form ---------- */
+.login__form {
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.login__form .section-label { margin-top: 4px; }
+
+.field {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field__label {
+  padding: 0;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.field__label small,
+.time-input small {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.field__input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--khaki-400);
+  border-radius: 8px;
+  background: #fbfaf5;
+  color: var(--ink);
+  font-size: 17px; /* 16px+ stops iPhones zooming in */
+}
+
+.field__input--area {
+  height: auto;
+  font-family: inherit;
+  padding: 12px 14px;
+  resize: vertical;
+}
+
+.field__input:focus {
+  outline: none;
+  border-color: var(--olive-900);
+  box-shadow: 0 0 0 3px rgba(201, 161, 59, 0.45);
+  background: var(--white);
+}
+
+.field__input::placeholder { color: #9a9784; }
+
+.field__with-btn {
+  position: relative;
+  display: block;
+}
+
+.field__with-btn .field__input { padding-right: 52px; }
+
+.field__eye {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field-row--3 { grid-template-columns: 0.8fr 1fr 1fr; }
+
+.time-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.time-input .field__input {
+  width: 72px;
+  text-align: center;
+}
+
+.time-input small { font-size: 14px; margin-left: 4px; }
+
+.login__actions {
+  margin-top: 6px;
+  display: flex;
+  gap: 10px;
+}
+
+.login__actions .btn--outline { flex: 0 0 96px; }
+.login__submit { flex: 1; }
+
+.login__switch {
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+.login__link {
+  min-height: 44px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: var(--gold-700);
+  font-weight: 700;
+  font-size: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

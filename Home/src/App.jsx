@@ -3,15 +3,7 @@ import HomePage from './pages/HomePage.jsx';
 import PlanPage from './pages/PlanPage.jsx';
 import StatsPage from './pages/StatsPage.jsx';
 
-// Placeholder pages 
-function ComingSoon({ title }) {
-  return (
-    <main style={{ padding: 24 }}>
-      <h1>{title}</h1>
-      <p>Coming soon.</p>
-    </main>
-  );
-}
+import LoginPage from './pages/LoginPage.jsx';
 
 export default function App() {
   return (
@@ -19,7 +11,7 @@ export default function App() {
       <Route path="/" element={<HomePage />} />
       <Route path="/plan" element={<PlanPage />} />
       <Route path="/stats" element={<StatsPage />} />
-      <Route path="/login" element={<ComingSoon title="Log in" />} />
+      <Route path="/login" element={<LoginPage />} />
     </Routes>
   );
 }

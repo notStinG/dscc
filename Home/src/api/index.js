@@ -5,7 +5,7 @@ const useMock = import.meta.env.VITE_USE_MOCK === 'true';
 const api = useMock ? mock : real;
 
 export const {
-  getHomeData, updateStations, getTrainingPlan, setDayDone, requestPlanChange, getStats, getPrediction,
+  getHomeData, updateStations, getTrainingPlan, setDayDone, requestPlanChange, getStats, getPrediction, logIn, signUp, logOut,
 } = api;
 
 if (!useMock) real.wakeBackend();

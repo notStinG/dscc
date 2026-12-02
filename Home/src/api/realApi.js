@@ -47,6 +47,45 @@ export const getStats = () => request('/stats');
 
 export const getPrediction = () => request('/prediction');
 
+/* Accounts
+ * These routes don't exist on the Flask side yet (see LoginPage.jsx).
+ * The back end will reply with { token, user }; we keep the token so later
+ * requests can say who is asking.
+ */
+
+const TOKEN_KEY = 'gfg_token';
+
+export async function logIn({ username, password }) {
+  const data = await request('/auth/login', { method: 'POST', body: { username, password } });
+  localStorage.setItem(TOKEN_KEY, data.token);
+  return data;
+}
+
+// The form uses camelCase; the back end's User model uses snake_case.
+export async function signUp(details) {
+  const data = await request('/auth/signup', {
+    method: 'POST',
+    body: {
+      username: details.username,
+      password: details.password,
+      age: details.age,
+      height_cm: details.heightCm,
+      weight_kg: details.weightKg,
+      pushups_baseline: details.pushUps,
+      situps_baseline: details.sitUps,
+      run_2_4km_baseline_sec: details.runSeconds,
+      test_date: details.testDate,
+      injury_notes: details.injuryNotes,
+    },
+  });
+  localStorage.setItem(TOKEN_KEY, data.token);
+  return data;
+}
+
+export function logOut() {
+  localStorage.removeItem(TOKEN_KEY);
+}
+
 
 /* Wake-up */
 

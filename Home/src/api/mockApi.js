@@ -114,3 +114,22 @@ export async function getPrediction() {
       'Accuracy will improve as real training data is collected.',
   });
 }
+
+/*Accounts (fake: any username works, the password just has to be 8+ characters) */
+
+export async function logIn({ username, password }) {
+  await wait(500);
+  if (password.length < 8) throw new Error('Wrong username or password.');
+  db.user = { username };
+  return { token: 'mock-token', user: structuredClone(db.user) };
+}
+
+export async function signUp(details) {
+  await wait(700);
+  if (details.username.toLowerCase() === 'taken') throw new Error('That username is already taken.');
+  db.user = { username: details.username };
+  db.stations = { pushUps: details.pushUps, sitUps: details.sitUps, runSeconds: details.runSeconds };
+  return { token: 'mock-token', user: structuredClone(db.user) };
+}
+
+export function logOut() {}
