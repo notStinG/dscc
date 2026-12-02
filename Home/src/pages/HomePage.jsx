@@ -4,7 +4,7 @@ import BottomNav from '../components/BottomNav.jsx';
 import ScoreCard from '../components/ScoreCard.jsx';
 import StationStepper from '../components/StationStepper.jsx';
 import PredictionCard from '../components/PredictionCard.jsx';
-import { getHomeData, updateStations } from '../api/index.js';
+import { getHomeData, updateStations, isLoggedIn } from '../api/index.js';
 import { formatRunTime, getGreeting } from '../utils/format.js';
 import './HomePage.css';
 
@@ -66,7 +66,9 @@ export default function HomePage() {
         {error && <p className="home__error" role="alert">{error}</p>}
 
         <section className="home__greeting">
-          <h2>Good {getGreeting()}, {user.username}!</h2>
+          <h2>
+            Good {getGreeting()}{isLoggedIn() ? `, ${user.username}` : ''}!
+          </h2>
           <p>
             Your personalised IPPT training companion. Train smarter, track your
             progress and improve your weakest station with guidance made for you.

@@ -86,6 +86,9 @@ export function logOut() {
   localStorage.removeItem(TOKEN_KEY);
 }
 
+// True once logIn/signUp has saved a token.
+export const isLoggedIn = () => Boolean(localStorage.getItem(TOKEN_KEY));
+
 
 /* Wake-up */
 
