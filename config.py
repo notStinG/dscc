@@ -7,8 +7,11 @@ load_dotenv()
 
 def _database_url():
     url = os.environ.get("DATABASE_URL", "sqlite:///dev.db")
-    if url.startswith("postgres://"):
-        url = "postgresql://" + url[len("postgres://"):]
+    # Neon gives postgres:// or postgresql://. requirements.txt installs psycopg 3,
+    # so tell SQLAlchemy to use it (plain postgresql:// means psycopg2, not installed).
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            url = "postgresql+psycopg://" + url[len(prefix):]
     return url
 
 
