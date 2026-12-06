@@ -80,15 +80,11 @@ def predict_future_scores(user):
     bundle = _load()
     features, models = bundle["features"], bundle["models"]
 
-    missing = [f for f in features if f not in user]
-    if missing:
-        raise ValueError(f"Missing fields: {missing}")
+    row = pd.DataFrame([_validate(user, features)])
 
-    row = pd.DataFrame([{f: float(user[f]) for f in features}])
-
-    pushups = max(0, round(float(models["pushups"].predict(row)[0])))
-    situps = max(0, round(float(models["situps"].predict(row)[0])))
-    run = max(300, round(float(models["run_seconds"].predict(row)[0])))
+    pushups = _predict_one(models, "pushups", row)
+    situps = _predict_one(models, "situps", row)
+    run = _predict_one(models, "run_seconds", row)
 
     return {
         "predicted_pushups": pushups,

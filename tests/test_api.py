@@ -19,8 +19,8 @@ os.environ["AI_RATE_LIMIT"] = "3 per hour"
 
 from app import create_app
 from config import Config
-from extensions import Limiter
-from ippt_scoring import get_total_scoreLimiter
+from extensions import limiter
+from ippt_scoring import get_total_score
 
 # What Claude's create_training_plan tool returns
 FAKE_PLAN = {
