@@ -15,6 +15,10 @@ services:
         sync: false
       - key: ANTHROPIC_API_KEY
         sync: false
+      - key: SECRET_KEY          # signs login tokens; Render makes a random one
+        generateValue: true
+      - key: DEMO_PASSWORD       # password for the seeded demo user "Zane"
+        sync: false
       - key: CORS_ORIGINS
         value: https://notsting.github.io
       - key: AI_RATE_LIMIT

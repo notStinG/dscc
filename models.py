@@ -10,6 +10,7 @@ class User(db.Model):
  
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(50))
+    password_hash = db.Column(db.String(255))  # None for accounts made before login existed
     age = db.Column(db.Integer)  # needed for IPPT scoring
     height_cm = db.Column(db.Float, nullable=False)
     weight_kg = db.Column(db.Float, nullable=False)

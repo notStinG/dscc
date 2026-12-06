@@ -1,17 +1,21 @@
 """
 Demo data created the first time the app starts on an empty database, so the
-site has something to show without a login or sign-up flow.
+site has something to show straight away. Log in as the demo account with
+DEMO_USERNAME / DEMO_PASSWORD (set DEMO_PASSWORD in .env to change it).
 
 Scores are never stored: they are worked out from these station readings with
 the official tables, so the demo can never disagree with the scoring code.
 """
 
+import os
 from datetime import datetime, time, timedelta, timezone
+from werkzeug.security import generate_password_hash
 
 from models import Plan, Result, User, db
 from services import SGT, today_sg
 
-DEMO_USERNAME = "Zane"
+DEMO_USERNAME = "Jamal"
+from werkzeug.security import generate_password_hash
 
 # (days before today, push-ups, sit-ups, 2.4 km seconds)
 _HISTORY = [
@@ -87,6 +91,7 @@ def seed_demo_data():
     today = today_sg()
     user = User(
         username=DEMO_USERNAME,
+        password_hash=generate_password_hash(DEMO_PASSWORD),
         age=20,
         height_cm=175,
         weight_kg=68,
@@ -111,3 +116,11 @@ def seed_demo_data():
              created_at=started.replace(tzinfo=None))
     )
     db.session.commit()
+
+    def ensure_demo_password():
+        """Databases seeded before login existed have a demo user with no password,
+        so nobody could log in as them. Give that user the demo password."""
+        user = User.query.filter_by(username=DEMO_USERNAME, password_hash=None).first()
+        if user is not None:
+            user.password_hash = generate_password_hash(DEMO_PASSWORD)
+            db.session.commit()

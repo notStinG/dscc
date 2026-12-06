@@ -30,24 +30,10 @@ DEFAULT_TITLES = {
 EMPTY_FOCUS = {"station": "Your plan", "reason": "", "goal": "", "current": ""}
 
 
-# users, dates, scoring 
-def build_prediction(user):
-    {
-  "stations": {
-    "pushUps":    {"current": 36,  "predicted": 39,  "currentPts": 17, "predictedPts": 19, "maxPts": 25},
-    "sitUps":     {"current": 42,  "predicted": 45,  "currentPts": 18, "predictedPts": 20, "maxPts": 25},
-    "runSeconds": {"current": 730, "predicted": 710, "currentPts": 28, "predictedPts": 30, "maxPts": 50}
-  },
-  "assumptions": {"weeks": 6, "sessionsPerWeek": 4, "adherencePct": 80, "usedDefaults": False},
-  "note": "Beta estimate only..."
-}
+# users, dates, scoring
     
 def today_sg():
     return datetime.now(SGT).date()
-
-def get_demo_user():
-    """The app has no login yet, so every request is about the first user."""
-    return User.query.order_by(User.id).first_or_404()
 
 
 def active_plan(user):

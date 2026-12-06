@@ -49,6 +49,15 @@ class ApiTests(unittest.TestCase):
         limiter.reset()
         self.client = self.app.test_client()
 
+  # Every UI route needs a login now: log in as the seeded demo user.
+        self.login_as("Zane", "goforgold")
+ 
+    def login_as(self, username, password):
+        r = self.client.post("/api/auth/login", json={"username": username, "password": password})
+        self.assertEqual(r.status_code, 200, r.get_json())
+        self.client.environ_base["HTTP_AUTHORIZATION"] = f"Bearer {r.get_json()['token']}"
+        return r.get_json()
+    
     def tearDown(self):
         with self.app.app_context():
             from models import db
@@ -182,9 +191,76 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(pre.status_code, 200)
         self.assertIn("PATCH", pre.headers.get("Access-Control-Allow-Methods", ""))
 
+# accounts
+ 
+    SIGNUP = {
+        "username": "Ali", "password": "password123", "age": 24, "height_cm": 170, "weight_kg": 65,
+        "pushups_baseline": 30, "situps_baseline": 35, "run_2_4km_baseline_sec": 800,
+        "test_date": "2027-03-01", "injury_notes": None,
+    }
+ 
+    def test_ui_routes_need_a_token(self):
+        self.client.environ_base.pop("HTTP_AUTHORIZATION")
+        for path in ("/api/home", "/api/stats", "/api/plan", "/api/prediction", "/api/auth/me"):
+            self.assertEqual(self.client.get(path).status_code, 401, path)
+        bad = self.client.get("/api/home", headers={"Authorization": "Bearer not-a-real-token"})
+        self.assertEqual(bad.status_code, 401)
+        self.assertEqual(self.client.get("/api/health").status_code, 200)
+ 
+    def test_login_rejects_wrong_password_and_unknown_user(self):
+        for body in ({"username": "Zane", "password": "wrong-password"},
+                     {"username": "nobody", "password": "goforgold"},
+                     {"username": "", "password": ""}):
+            r = self.client.post("/api/auth/login", json=body)
+            self.assertEqual(r.status_code, 401, body)
+            self.assertEqual(r.get_json()["error"], "Wrong username or password.")
+ 
+    def test_login_ignores_username_case(self):
+        self.login_as("zANE", "goforgold")
+        self.assertEqual(self.client.get("/api/auth/me").get_json()["user"]["username"], "Zane")
+ 
+    def test_signup_creates_a_user_who_sees_their_own_data(self):
+        r = self.client.post("/api/auth/signup", json=self.SIGNUP)
+        self.assertEqual(r.status_code, 201, r.get_json())
+        self.client.environ_base["HTTP_AUTHORIZATION"] = f"Bearer {r.get_json()['token']}"
+ 
+        home = self.client.get("/api/home").get_json()
+        self.assertEqual(home["user"]["username"], "Ali")
+        self.assertEqual(home["stations"], {"pushUps": 30, "sitUps": 35, "runSeconds": 800})
+        self.assertEqual(self.client.get("/api/plan").status_code, 404)  # no plan until they make one
+ 
+        # Ali's save does not touch Zane's data
+        self.client.put("/api/stations", json={"pushUps": 31, "sitUps": 35, "runSeconds": 800})
+        self.login_as("Zane", "goforgold")
+        self.assertEqual(self.client.get("/api/home").get_json()["stations"]["pushUps"], 36)
+ 
+        # and Ali can log back in with the password
+        self.login_as("ali", "password123")
+ 
+    def test_signup_validation(self):
+        bad = [
+            {**self.SIGNUP, "username": "ab"},
+            {**self.SIGNUP, "password": "short"},
+            {**self.SIGNUP, "age": 10},
+            {**self.SIGNUP, "height_cm": "tall"},
+            {**self.SIGNUP, "pushups_baseline": None},
+            {**self.SIGNUP, "test_date": "not-a-date"},
+        ]
+        for body in bad:
+            self.assertEqual(self.client.post("/api/auth/signup", json=body).status_code, 400, body)
+        taken = self.client.post("/api/auth/signup", json={**self.SIGNUP, "username": "ZANE"})
+        self.assertEqual(taken.status_code, 409)
+ 
+    def test_passwords_are_not_stored_in_plain_text(self):
+        self.client.post("/api/auth/signup", json=self.SIGNUP)
+        with self.app.app_context():
+            from models import User
+            stored = User.query.filter_by(username="Ali").first().password_hash
+        self.assertNotIn("password123", stored)
+
     def test_old_routes_still_work(self):
         r = self.client.post("/api/users", json={
-            "username": "Ali", "age": 24, "height_cm": 170, "weight_kg": 65,
+            username": "Ali2", "age": 24, "height_cm": 170, "weight_kg": 65,
             "pushups_baseline": 30, "situps_baseline": 35, "run_2_4km_baseline_sec": 800})
         self.assertEqual(r.status_code, 201)
         self.assertEqual(self.client.get("/api/home").get_json()["user"]["username"], "Zane")  # demo user unchanged

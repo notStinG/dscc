@@ -15,8 +15,16 @@ def _database_url():
 def _csv_env(name, default):
     return [item.strip() for item in os.environ.get(name, default).split(",") if item.strip()]
 
+def _secret_key():
+    key = os.environ.get("SECRET_KEY")
+    if not key:
+        # Fine on your laptop. On Render, set SECRET_KEY, or anyone could forge login tokens.
+        print("WARNING: SECRET_KEY is not set, using an insecure development key.")
+        key = "dev-only-insecure-key"
+    return key
 
 class Config:
+    SECRET_KEY = _secret_key()
     SQLALCHEMY_DATABASE_URI = _database_url()
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = {"pool_pre_ping": True}
