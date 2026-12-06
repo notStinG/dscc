@@ -64,6 +64,11 @@ export async function getTrainingPlan() {
   return structuredClone({ username: db.user.username, ...db.plan });
 }
 
+export async function createPlan() {
+  await wait(800);
+  return structuredClone({ username: db.user.username, ...db.plan });
+}
+ 
 export async function setDayDone(day, done) {
   await wait(200);
   const item = db.plan.week.find((d) => d.day === day);

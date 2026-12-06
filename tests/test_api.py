@@ -237,6 +237,30 @@ class ApiTests(unittest.TestCase):
  
         # and Ali can log back in with the password
         self.login_as("ali", "password123")
+    def test_new_user_can_create_first_plan(self):
+        r = self.client.post("/api/auth/signup", json=self.SIGNUP)
+        self.client.environ_base["HTTP_AUTHORIZATION"] = f"Bearer {r.get_json()['token']}"
+        missing = self.client.get("/api/plan")
+        self.assertEqual(missing.status_code, 404)
+        self.assertEqual(missing.get_json()["username"], "Ali")
+ 
+        block = SimpleNamespace(type="tool_use", name="create_training_plan", input=FAKE_PLAN)
+        reply = SimpleNamespace(stop_reason="tool_use", content=[block])
+        with patch("claude_client.client.messages.create", return_value=reply) as fake:
+            made = self.client.post("/api/plan")
+            again = self.client.post("/api/plan")  # already has one: no second Claude call
+        self.assertEqual(made.status_code, 201, made.get_json())
+        self.assertEqual(made.get_json()["username"], "Ali")
+        self.assertEqual(again.status_code, 200)
+        self.assertEqual(fake.call_count, 1)
+        self.assertEqual(self.client.get("/api/plan").get_json()["explanation"], FAKE_PLAN["explanation"])
+ 
+    def test_first_plan_failure_is_502(self):
+        r = self.client.post("/api/auth/signup", json=self.SIGNUP)
+        self.client.environ_base["HTTP_AUTHORIZATION"] = f"Bearer {r.get_json()['token']}"
+        with patch("claude_client.client.messages.create", side_effect=RuntimeError("boom")):
+            self.assertEqual(self.client.post("/api/plan").status_code, 502)
+        self.assertEqual(self.client.get("/api/plan").status_code, 404)
  
     def test_signup_validation(self):
         bad = [

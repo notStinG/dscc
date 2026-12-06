@@ -288,6 +288,20 @@ def set_day_done(plan, day, done):
     return _session_item(matches[0])
 
 
+def create_first_plan(user):
+    """Makes a user's first plan (new accounts have none). If they already have
+    an active plan, that plan is returned and Claude is not called."""
+    current = active_plan(user)
+    if current is not None:
+        return plan_to_frontend(current), False
+ 
+    plan_data = generate_plan(user, current_summary=current_summary(user))
+    plan = Plan(user_id=user.id, plan_json=plan_data, status="active")
+    db.session.add(plan)
+    db.session.commit()
+    return plan_to_frontend(plan), True
+ 
+ 
 def request_plan_change(user, reasons, other):
     """Asks Claude for a replacement plan. The old plan is only archived once
     the new one has been generated, so a failed call changes nothing."""

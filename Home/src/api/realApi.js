@@ -29,7 +29,10 @@ async function request(path, { body, ...options } = {}) {
       if (data.error) message = data.error;
     } catch {
     }
-    throw new Error(message);
+    const error = new Error(message);
+    error.status = res.status; // e.g. 404 from /plan means "no plan yet"
+    error.data = data;
+    throw error;
   }
   return res.json();
 }
@@ -44,6 +47,10 @@ export const updateStations = (stations) =>
 /* Training plan */
 
 export const getTrainingPlan = () => request('/plan');
+
+
+// First plan for a new account. Claude writes it, so this can take a while.
+export const createPlan = () => request('/plan', { method: 'POST' });
 
 export const setDayDone = (day, done) =>
   request(`/plan/days/${encodeURIComponent(day)}`, { method: 'PATCH', body: { done } });

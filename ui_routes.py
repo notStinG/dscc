@@ -11,6 +11,7 @@ from services import (
     build_home,
     build_prediction,
     build_stats,
+    create_first_plan,
     plan_to_frontend,
     request_plan_change,
     save_stations,
@@ -45,9 +46,23 @@ def stations():
 def plan():
     current = active_plan(g.user)
     if current is None:
-        return jsonify({"error": "No active plan yet."}), 404
+        # The Plan page shows a "Create my plan" button for this.
+        return jsonify({"error": "No active plan yet.", "username": g.user.username}), 404
     return jsonify(plan_to_frontend(current))
 
+@ui.post("/plan")
+@login_required
+@ai_limit
+def plan_create():
+    try:
+        plan, created = create_first_plan(g.user)
+    except Exception:
+        current_app.logger.exception("First plan failed")
+        return jsonify(
+            {"error": "AI plan generation is temporarily unavailable, please try again shortly."}
+        ), 502
+    return jsonify(plan), 201 if created else 200
+ 
 
 @ui.patch("/plan/days/<day>")
 def plan_day(day):
