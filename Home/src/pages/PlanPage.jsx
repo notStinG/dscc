@@ -82,9 +82,6 @@ export default function PlanPage() {
   if (loading) {
     return <div className="app-shell"><p className="page-status">Loading your plan…</p></div>;
   }
-  if (!plan) {
-    return <div className="app-shell"><p className="page-status" role="alert">{error}</p></div>;
-  }
   if (noPlan) {
     return (
       <div className="app-shell">
@@ -107,7 +104,9 @@ export default function PlanPage() {
       </div>
     );
   }
-
+  if (!plan) {
+    return <div className="app-shell"><p className="page-status" role="alert">{error}</p></div>;
+  }
   const doneCount = plan.week.filter((d) => d.done).length;
 
   // 5. The page

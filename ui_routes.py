@@ -65,8 +65,9 @@ def plan_create():
  
 
 @ui.patch("/plan/days/<day>")
+@login_required
 def plan_day(day):
-    current = active_plan(get_demo_user())
+    current = active_plan(g.user)
     if current is None:
         return jsonify({"error": "No active plan yet."}), 404
     done = (request.get_json(silent=True) or {}).get("done")

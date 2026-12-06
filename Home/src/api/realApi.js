@@ -24,8 +24,9 @@ async function request(path, { body, ...options } = {}) {
  
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
+    let data = null;
     try {
-      const data = await res.json();
+      data = await res.json();
       if (data.error) message = data.error;
     } catch {
     }
