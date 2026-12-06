@@ -1,14 +1,27 @@
 const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/+$/, '');
 
+const TOKEN_KEY = 'gfg_token';
+ 
 async function request(path, { body, ...options } = {}) {
+  const headers = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  // Tell the back end who is asking (see auth.py).
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (token) headers.Authorization = `Bearer ${token}`;
+ 
   const res = await fetch(`${API_URL}${path}`, {
     ...options,
-    ...(body !== undefined && {
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    }),
+    headers,
+    ...(body !== undefined && { body: JSON.stringify(body) }),
   });
 
+  // Token missing, expired or for a deleted user: forget it and go to the login page.
+  // (Not for /auth/* themselves: a wrong password should just show the error.)
+  if (res.status === 401 && !path.startsWith('/auth/')) {
+    localStorage.removeItem(TOKEN_KEY);
+    window.location.hash = '#/login';
+  }
+ 
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
     try {
@@ -48,12 +61,9 @@ export const getStats = () => request('/stats');
 export const getPrediction = () => request('/prediction');
 
 /* Accounts
- * These routes don't exist on the Flask side yet (see LoginPage.jsx).
- * The back end will reply with { token, user }; we keep the token so later
- * requests can say who is asking.
- */
-
-const TOKEN_KEY = 'gfg_token';
+* Flask routes in auth.py. Both reply with { token, user }; we keep the token
+* and request() sends it with every later call.
+*/
 
 export async function logIn({ username, password }) {
   const data = await request('/auth/login', { method: 'POST', body: { username, password } });

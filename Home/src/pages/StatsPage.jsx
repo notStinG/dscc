@@ -43,7 +43,7 @@ export default function StatsPage() {
   // 5. The page
   return (
     <div className="app-shell">
-      <Header username="{stats.username}" title="Statistics" />
+      <Header username={stats.username} title="Statistics" />
 
       <main className="page">
         {/* Highest / lowest */}

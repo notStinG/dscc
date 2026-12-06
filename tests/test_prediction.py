@@ -45,10 +45,15 @@ class PredictionEndpointTests(unittest.TestCase):
 
     def setUp(self):
         self._db_file = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
+        self._db_file.close()  # Windows can't delete a file that is still open
         Config.SQLALCHEMY_DATABASE_URI = f"sqlite:///{self._db_file.name}"
         self.app = create_app()
         limiter.reset()
         self.client = self.app.test_client()
+        # /api/prediction needs a login: log in as the seeded demo user.
+        r = self.client.post("/api/auth/login", json={"username": "Zane", "password": "goforgold"})
+        self.assertEqual(r.status_code, 200, r.get_json())
+        self.client.environ_base["HTTP_AUTHORIZATION"] = f"Bearer {r.get_json()['token']}"
 
     def tearDown(self):
         with self.app.app_context():

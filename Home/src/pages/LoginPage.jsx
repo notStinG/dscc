@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { logIn, signUp } from '../api/index.js';
+import { isLoggedIn, logIn, logOut, signUp } from '../api/index.js';
 import './LoginPage.css';
 
 /*
@@ -69,6 +69,14 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(isLoggedIn());
+ 
+  function handleLogOut() {
+    logOut();
+    setLoggedIn(false);
+    setForm(EMPTY_FORM);
+    switchMode('login');
+  }
 
   // One handler for every input: the input's name matches a key in form.
   function handleChange(e) {
@@ -148,7 +156,7 @@ export default function LoginPage() {
   return (
     <div className="app-shell">
       <header className="login-hero">
-        <Link to="/" className="login-hero__back">← Back</Link>
+        {loggedIn && <Link to="/" className="login-hero__back">← Back</Link>}
         <span className="login-hero__tag">IPPT COMPANION</span>
         <h1 className="login-hero__logo">GO FOR GOLD</h1>
         <p className="login-hero__sub">
@@ -158,6 +166,13 @@ export default function LoginPage() {
       </header>
 
       <main className="login">
+        {loggedIn && (
+          <p className="login__switch">
+            You're logged in. Log in below to switch accounts, or{' '}
+            <button type="button" className="login__link" onClick={handleLogOut}>log out</button>.
+          </p>
+        )}
+ 
         <div className="login__tabs" role="tablist" aria-label="Log in or sign up">
           <button type="button" role="tab" aria-selected={!isSignup}
             className={`login__tab ${!isSignup ? 'is-active' : ''}`} onClick={() => switchMode('login')}>

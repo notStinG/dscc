@@ -14,8 +14,8 @@ from werkzeug.security import generate_password_hash
 from models import Plan, Result, User, db
 from services import SGT, today_sg
 
-DEMO_USERNAME = "Jamal"
-from werkzeug.security import generate_password_hash
+DEMO_USERNAME = "Zane"
+DEMO_PASSWORD = os.environ.get("DEMO_PASSWORD", "goforgold")
 
 # (days before today, push-ups, sit-ups, 2.4 km seconds)
 _HISTORY = [
@@ -117,10 +117,10 @@ def seed_demo_data():
     )
     db.session.commit()
 
-    def ensure_demo_password():
-        """Databases seeded before login existed have a demo user with no password,
-        so nobody could log in as them. Give that user the demo password."""
-        user = User.query.filter_by(username=DEMO_USERNAME, password_hash=None).first()
-        if user is not None:
-            user.password_hash = generate_password_hash(DEMO_PASSWORD)
-            db.session.commit()
+def ensure_demo_password():
+    """Databases seeded before login existed have a demo user with no password,
+    so nobody could log in as them. Give that user the demo password."""
+    user = User.query.filter_by(username=DEMO_USERNAME, password_hash=None).first()
+    if user is not None:
+        user.password_hash = generate_password_hash(DEMO_PASSWORD)
+        db.session.commit()

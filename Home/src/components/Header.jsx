@@ -5,8 +5,7 @@ import './Header.css';
 // Top bar. Shows the user's name when logged in, otherwise a Log in link.
 // title: optional page heading shown under the top row (e.g. "Statistics").
 export default function Header({ username, showBigTitle = false, title }) {
-  // Until someone logs in, the back end still sends the demo user's name,
-  // so only show a name when there is a login token.
+  // Data pages need a login, so this is normally true; the check is just a safety net.
   const loggedIn = isLoggedIn() && username;
   return (
     <header className="header">

@@ -70,7 +70,7 @@ export default function PlanPage() {
   // 5. The page
   return (
     <div className="app-shell">
-      <Header username="{plan.username}" title="Your very own personalised training plan" />
+      <Header username={plan.username} title="Your very own personalised training plan" />
 
       <main className="page">
         {error && <p className="page-error" role="alert">{error}</p>}

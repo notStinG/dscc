@@ -44,6 +44,7 @@ FAKE_PLAN = {
 class ApiTests(unittest.TestCase):
     def setUp(self):
         self._db_file = tempfile.NamedTemporaryFile(suffix=".db", delete=False)
+        self._db_file.close()  # Windows can't delete a file that is still open
         Config.SQLALCHEMY_DATABASE_URI = f"sqlite:///{self._db_file.name}"
         self.app = create_app()
         limiter.reset()
@@ -260,7 +261,7 @@ class ApiTests(unittest.TestCase):
 
     def test_old_routes_still_work(self):
         r = self.client.post("/api/users", json={
-            username": "Ali2", "age": 24, "height_cm": 170, "weight_kg": 65,
+            "username": "Ali2", "age": 24, "height_cm": 170, "weight_kg": 65,
             "pushups_baseline": 30, "situps_baseline": 35, "run_2_4km_baseline_sec": 800})
         self.assertEqual(r.status_code, 201)
         self.assertEqual(self.client.get("/api/home").get_json()["user"]["username"], "Zane")  # demo user unchanged
