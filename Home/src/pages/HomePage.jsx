@@ -17,6 +17,7 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [predictionKey, setPredictionKey] = useState(0); // bump to refresh the prediction
+  const [updating, setUpdating] = useState(false);
   const predictionTimer = useRef(null);
 
 // Stop a pending refresh if the user leaves the page
@@ -35,18 +36,22 @@ export default function HomePage() {
   function handleStationChange(key, newValue) {
     const nextStations = { ...data.stations, [key]: newValue };
     setData({ ...data, stations: nextStations });
+    setUpdating(true);
     updateStations(nextStations)
       .then(() => {
-        // Several quick taps only trigger one refresh, after the last save
         clearTimeout(predictionTimer.current);
         predictionTimer.current = setTimeout(() => {
           setPredictionKey((k) => k + 1);
           getHomeData()
             .then((fresh) => setData((prev) => ({ ...prev, score: fresh.score })))
-            .catch(() => setError('Saved, but could not refresh your score.'));
+            .catch(() => setError('Saved, but could not refresh your score.'))
+            .finally(() => setUpdating(false));
         }, PREDICTION_DELAY_MS);
       })
-      .catch(() => setError('Could not save. Check your connection.'));
+      .catch(() => {
+        setUpdating(false);
+        setError('Could not save. Check your connection.');
+      });
   }
 
   // 4. Loading and error states
@@ -77,7 +82,7 @@ export default function HomePage() {
           </p>
         </section>
 
-        <ScoreCard current={score.current} previous={score.previous} />
+        <ScoreCard current={score.current} previous={score.previous} updating={updating} />
 
         <section className="home__stations">
           <h3 className="section-label">Update your stations</h3>
