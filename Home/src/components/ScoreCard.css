@@ -69,3 +69,7 @@
   font-weight: 500;
   color: var(--muted);
 }
+
+.score-card[aria-busy='true'] .score-card__main {
+  opacity: 0.4;
+}
