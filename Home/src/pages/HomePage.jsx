@@ -39,10 +39,12 @@ export default function HomePage() {
       .then(() => {
         // Several quick taps only trigger one refresh, after the last save
         clearTimeout(predictionTimer.current);
-        predictionTimer.current = setTimeout(
-          () => setPredictionKey((k) => k + 1),
-          PREDICTION_DELAY_MS,
-        );
+        predictionTimer.current = setTimeout(() => {
+          setPredictionKey((k) => k + 1);
+          getHomeData()
+            .then((fresh) => setData((prev) => ({ ...prev, score: fresh.score })))
+            .catch(() => setError('Saved, but could not refresh your score.'));
+        }, PREDICTION_DELAY_MS);
       })
       .catch(() => setError('Could not save. Check your connection.'));
   }
@@ -101,6 +103,8 @@ export default function HomePage() {
             />
           </div>
         </section>
+
+        
 
         <PredictionCard refreshKey={predictionKey} />
 
