@@ -16,6 +16,8 @@ export default function HomePage() {
   const [error, setError] = useState('');
   const [predictionKey, setPredictionKey] = useState(0); // bump to refresh the prediction
   const taps = useRef(0); // counts stepper taps, to ignore scores that are out of date
+  const [updating, setUpdating] = useState(false);
+  const predictionTimer = useRef(null);
 
  // Leaving the page: save the last taps now instead of waiting
   useEffect(() => () => { flushStations(); }, []);
@@ -35,6 +37,7 @@ export default function HomePage() {
     taps.current += 1;
     const nextStations = { ...data.stations, [key]: newValue };
     setData({ ...data, stations: nextStations });
+    setUpdating(true);
     setError('');
     // Waits until the tapping stops, then saves once and refreshes the score once.
     saveStationsSoon(nextStations, {
@@ -44,6 +47,23 @@ export default function HomePage() {
         setError('Could not save. Check your connection.');
       },
     });
+  }
+ 
+  function refreshScore() {
+    const tapsBefore = taps.current;
+    setPredictionKey((k) => k + 1);
+    getHomeData()
+      .then((fresh) => {
+        // More taps since we asked? Their own save will bring the newer score.
+        if (taps.current !== tapsBefore) return;
+        setData((prev) => ({ ...prev, score: fresh.score }));
+        setUpdating(false);
+      })
+      .catch(() => {
+        if (taps.current !== tapsBefore) return;
+        setUpdating(false);
+        setError('Saved, but could not refresh your score.');
+      });
   }
  
   function refreshScore() {
@@ -91,7 +111,7 @@ export default function HomePage() {
           </p>
         </section>
 
-        <ScoreCard current={score.current} previous={score.previous} />
+        <ScoreCard current={score.current} previous={score.previous} updating={updating} />
 
         <section className="home__stations">
           <h3 className="section-label">Update your stations</h3>
@@ -117,6 +137,8 @@ export default function HomePage() {
             />
           </div>
         </section>
+
+        
 
         <PredictionCard refreshKey={predictionKey} />
 

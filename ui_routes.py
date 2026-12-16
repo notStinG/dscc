@@ -1,11 +1,10 @@
-
 """Endpoints used by the React app (Home/src/api/realApi.js).
 Every route except /health needs a login token and works on that user's data."""
 
 from flask import Blueprint, current_app, g, jsonify, request
 
 from auth import login_required
-from extensions import ai_limit
+from extensions import ai_limit, limiter
 from services import (
     active_plan,
     build_home,
@@ -22,6 +21,7 @@ ui = Blueprint("ui", __name__)
 
 
 @ui.get("/health")
+@limiter.exempt
 def health():
     return jsonify({"ok": True})
 

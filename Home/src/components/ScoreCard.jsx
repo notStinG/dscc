@@ -3,7 +3,7 @@ import './ScoreCard.css';
 
 // Shows the current IPPT score, the change since last test, and
 // how far the user is from Silver and Gold.
-export default function ScoreCard({ current, previous }) {
+export default function ScoreCard({ current, previous, updating }) {
   const change = current - previous;
   const award = getAward(current);
   const progress = Math.min(100, (current / AWARDS.gold) * 100);
@@ -11,10 +11,10 @@ export default function ScoreCard({ current, previous }) {
   const toGold = Math.max(0, AWARDS.gold - current);
 
   return (
-    <section className="card score-card">
+    <section className="card score-card" aria-busy={updating}>
       <div className="score-card__top">
         <h2 className="section-label">Current IPPT score</h2>
-        <span className="score-card__badge">{award}</span>
+        <span className="score-card__badge">{updating ? 'Updating…' : award}</span>
       </div>
 
       <div className="score-card__main">
