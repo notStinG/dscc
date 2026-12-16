@@ -109,6 +109,35 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(home["score"]["previous"], 66)  # still yesterday's reading, not the last tap
         self.assertEqual(len(self.client.get("/api/stats").get_json()["daily"]), before)
 
+        
+    def test_plan_focus_follows_latest_stations(self):
+        stations = {"pushUps": 36, "sitUps": 42, "runSeconds": 720}
+        self.client.put("/api/stations", json=stations)
+        focus = self.client.get("/api/plan").get_json()["focus"]
+        self.assertEqual((focus["current"], focus["goal"]), ("12:00", "11:30"))
+        self.assertNotIn("Goal reached", focus["reason"])
+ 
+        self.client.put("/api/stations", json={**stations, "runSeconds": 660})
+        focus = self.client.get("/api/plan").get_json()["focus"]
+        self.assertEqual(focus["current"], "11:00")
+        self.assertIn("Goal reached", focus["reason"])
+ 
+        # Same for a plan that focuses on reps (higher is better)
+        from models import Plan, db
+        from sqlalchemy.orm.attributes import flag_modified
+        for station, key in (("Push-ups", "pushUps"), ("Sit-ups", "sitUps")):
+            with self.app.app_context():
+                plan = Plan.query.filter_by(status="active").first()
+                plan.plan_json["focus"] = {
+                    "station": station, "reason": "Weakest", "goal": "45 reps", "current": "30"}
+                flag_modified(plan, "plan_json")
+                db.session.commit()
+            for reps, reached in ((44, False), (45, True)):
+                self.client.put("/api/stations", json={**stations, key: reps})
+                focus = self.client.get("/api/plan").get_json()["focus"]
+                self.assertEqual(focus["current"], str(reps))
+                self.assertEqual("Goal reached" in focus["reason"], reached)
+
     def test_stations_validation(self):
         bad = [
             {"pushUps": "many", "sitUps": 40, "runSeconds": 700},

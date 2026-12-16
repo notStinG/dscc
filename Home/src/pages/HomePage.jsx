@@ -4,12 +4,10 @@ import BottomNav from '../components/BottomNav.jsx';
 import ScoreCard from '../components/ScoreCard.jsx';
 import StationStepper from '../components/StationStepper.jsx';
 import PredictionCard from '../components/PredictionCard.jsx';
-import { getHomeData, updateStations, isLoggedIn } from '../api/index.js';
+import { getHomeData, isLoggedIn } from '../api/index.js';
+import { flushStations, saveStationsSoon } from '../api/stationSaver.js';
 import { formatRunTime, getGreeting } from '../utils/format.js';
 import './HomePage.css';
-
-// Wait this long after the last stepper tap before asking for a new prediction
-const PREDICTION_DELAY_MS = 800;
 
 export default function HomePage() {
   // 1. State: what the page needs to remember
@@ -17,15 +15,16 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [predictionKey, setPredictionKey] = useState(0); // bump to refresh the prediction
-  const predictionTimer = useRef(null);
+  const taps = useRef(0); // counts stepper taps, to ignore scores that are out of date
 
-// Stop a pending refresh if the user leaves the page
-  useEffect(() => () => clearTimeout(predictionTimer.current), []);
+ // Leaving the page: save the last taps now instead of waiting
+  useEffect(() => () => { flushStations(); }, []);
 
 
   // 2. Load data once, when the page first appears
   useEffect(() => {
-    getHomeData()
+    flushStations()
+      .then(getHomeData)
       .then(setData)
       .catch(() => setError('Could not load your data. Please try again.'))
       .finally(() => setLoading(false));
@@ -33,19 +32,36 @@ export default function HomePage() {
 
   // 3. When a stepper changes: update the screen at once, then save
   function handleStationChange(key, newValue) {
+    taps.current += 1;
     const nextStations = { ...data.stations, [key]: newValue };
     setData({ ...data, stations: nextStations });
-    updateStations(nextStations)
-      .then(() => {
-        // Several quick taps only trigger one refresh, after the last save
-        clearTimeout(predictionTimer.current);
-        predictionTimer.current = setTimeout(
-          () => setPredictionKey((k) => k + 1),
-          PREDICTION_DELAY_MS,
-        );
-      })
-      .catch(() => setError('Could not save. Check your connection.'));
+    setError('');
+    // Waits until the tapping stops, then saves once and refreshes the score once.
+    saveStationsSoon(nextStations, {
+      onSaved: refreshScore,
+      onError: () => {
+        setUpdating(false);
+        setError('Could not save. Check your connection.');
+      },
+    });
   }
+ 
+  function refreshScore() {
+    const tapsBefore = taps.current;
+    setPredictionKey((k) => k + 1);
+    getHomeData()
+      .then((fresh) => {
+        // More taps since we asked? Their own save will bring the newer score.
+        if (taps.current !== tapsBefore) return;
+        setData((prev) => ({ ...prev, score: fresh.score }));
+        setUpdating(false);
+      })
+      .catch(() => {
+        if (taps.current !== tapsBefore) return;
+        setUpdating(false);
+        setError('Saved, but could not refresh your score.');
+  });
+}
 
   // 4. Loading and error states
   if (loading) {

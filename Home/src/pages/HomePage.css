@@ -27,6 +27,7 @@
   font-weight: 700;
   font-size: 30px;
   line-height: 1.1;
+  overflow-wrap: anywhere; /* long usernames wrap instead of running off the screen */
 }
 
 .home__greeting p {

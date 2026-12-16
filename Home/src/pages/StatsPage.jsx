@@ -3,6 +3,7 @@ import Header from '../components/Header.jsx';
 import BottomNav from '../components/BottomNav.jsx';
 import PerformanceChart from '../components/PerformanceChart.jsx';
 import { getStats } from '../api/index.js';
+import { flushStations } from '../api/stationSaver.js';
 import { formatRunTime } from '../utils/format.js';
 import { getPercentChange, getProgressStatus, IMPROVING_THRESHOLD } from '../utils/progress.js';
 import './StatsPage.css';
@@ -23,7 +24,8 @@ export default function StatsPage() {
 
   // 2. Load once
   useEffect(() => {
-    getStats()
+    flushStations() // finish saving station changes first, so the stats include them
+      .then(getStats)
       .then(setStats)
       .catch(() => setError('Could not load your statistics. Please try again.'))
       .finally(() => setLoading(false));

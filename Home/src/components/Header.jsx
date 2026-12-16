@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
 import { isLoggedIn } from '../api/index.js';
+import ProfileMenu from './ProfileMenu.jsx';
 import './Header.css';
 
-// Top bar. Shows the user's name when logged in, otherwise a Log in link.
+// Top bar. Shows the user's name and profile menu when logged in, otherwise a Log in link.
 // title: optional page heading shown under the top row (e.g. "Statistics").
 export default function Header({ username, showBigTitle = false, title }) {
   // Data pages need a login, so this is normally true; the check is just a safety net.
@@ -12,12 +13,10 @@ export default function Header({ username, showBigTitle = false, title }) {
       <div className="header__row">
         <span className="header__tag">IPPT COMPANION</span>
         {loggedIn ? (
-          <Link to="/login" className="header__account">
-            <span className="header__avatar" aria-hidden="true">
-              {username[0].toUpperCase()}
-            </span>
-            <span>{username}</span>
-          </Link>
+          <div className="header__account">
+            <span className="header__name">{username}</span>
+            <ProfileMenu username={username} />
+          </div>
         ) : (
           <Link to="/login" className="header__account">Log in</Link>
         )}

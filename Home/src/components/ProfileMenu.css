@@ -1,0 +1,64 @@
+.profile-menu {
+  position: relative; /* the dropdown is placed relative to this */
+  flex-shrink: 0;
+}
+ 
+.profile-menu__button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px; /* big enough to tap */
+  padding: 4px 10px 4px 5px;
+  border: 2px solid var(--gold-500);
+  border-radius: 22px;
+  background: transparent;
+  color: var(--gold-500);
+  cursor: pointer;
+}
+ 
+.profile-menu__avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--gold-500);
+  color: var(--olive-900);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 16px;
+}
+ 
+.profile-menu__button[aria-expanded='true'] .profile-menu__arrow {
+  transform: rotate(180deg);
+}
+ 
+.profile-menu__dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 5; /* above the page, below the Change plan pop-up (10) */
+  min-width: 160px;
+  padding: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+ 
+.profile-menu__logout {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #8a3310; /* same red as .page-error */
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+ 
+.profile-menu__logout:hover {
+  background: #f5ddd0;
+}

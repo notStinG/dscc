@@ -3,6 +3,7 @@ import Header from '../components/Header.jsx';
 import BottomNav from '../components/BottomNav.jsx';
 import ChangePlanModal from '../components/ChangePlanModal.jsx';
 import { getTrainingPlan, createPlan, setDayDone, requestPlanChange } from '../api/index.js';
+import { flushStations } from '../api/stationSaver.js';
 import './PlanPage.css';
 
 export default function PlanPage() {
@@ -19,7 +20,8 @@ export default function PlanPage() {
 
   // 2. Load the plan once
   useEffect(() => {
-    getTrainingPlan()
+    flushStations() // finish saving station changes first, so the plan shows them
+      .then(getTrainingPlan)
       .then(setPlan)
       .catch((err) => {
         if (err.status === 404) setNoPlan({ username: err.data?.username });

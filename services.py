@@ -4,6 +4,7 @@ React app expects (see Home/src/api/index.js for the contract).
 """
 
 import calendar
+import re
 from datetime import datetime, timezone
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
@@ -266,11 +267,48 @@ def _session_item(session):
     }
 
 
+def _focus_number(text):
+    """'11:30' -> 690 seconds, '45 reps' -> 45, anything else -> None."""
+    match = re.search(r"(\d+):(\d{2})", str(text or ""))
+    if match:
+        return int(match[1]) * 60 + int(match[2])
+    match = re.search(r"\d+", str(text or ""))
+    return int(match[0]) if match else None
+ 
+ 
+def _live_focus(plan):
+    """The plan's focus, with "current" taken from the user's latest station
+    reading instead of the number saved when the plan was made."""
+    focus = {**EMPTY_FOCUS, **((plan.plan_json or {}).get("focus") or {})}
+    rows = _recent_results(plan.user, 1) if plan.user else []
+    if not rows:
+        return focus
+ 
+    station = str(focus["station"]).lower()
+    goal = _focus_number(focus["goal"])
+    if "run" in station or "2.4" in station:
+        value = rows[0].run_seconds
+        focus["current"] = _fmt_mmss(value)
+        reached = goal is not None and value <= goal  # a lower time is better
+    elif "push" in station or "sit" in station:
+        value = rows[0].pushups if "push" in station else rows[0].situps
+        focus["current"] = str(value)
+        reached = goal is not None and value >= goal
+    else:
+        return focus
+ 
+    if reached:
+        focus["reason"] = "Goal reached! Tap Change plan to aim higher."
+    return focus
+ 
+ 
+
+
 def plan_to_frontend(plan):
     data = plan.plan_json or {}
     return {
         "username": (plan.user.username if plan.user else None) or "Athlete",
-        "focus": {**EMPTY_FOCUS, **(data.get("focus") or {})},
+        "focus": _live_focus(plan),
         "week": [_session_item(s) for s in _visible_sessions(plan)],
         "explanation": data.get("explanation") or "",
     }
