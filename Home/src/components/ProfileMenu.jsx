@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { logOut } from '../api/index.js';
+import { flushStations } from '../api/stationSaver.js';
 import './ProfileMenu.css';
  
 // Round profile button in the header. Pressing it opens a dropdown with Log out.
