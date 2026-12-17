@@ -31,17 +31,20 @@ export default function PlanPage() {
   }, []);
 
   // 3a. Make the first plan (Claude writes it, so it takes a little while)
-  async function handleCreatePlan() {
-    setCreating(true);
+  async function handleChangePlan(answers) {
+    setSubmitting(true);
     setError('');
     try {
-      setPlan(await createPlan());
-      setNoPlan(null);
-      setBanner('Your plan is ready. Tick off each session as you finish it.');
+      const newPlan = await requestPlanChange(answers);
+      setPlan(newPlan);
+      setModalOpen(false);
+      setBanner('Plan updated.');
     } catch (err) {
-      setError(err.message || 'Could not create your plan. Please try again.');
+      setError(err.message || 'Could not change your plan. Please try again.');
+      setModalOpen(false);
+      window.scrollTo(0, 0);
     } finally {
-      setCreating(false);
+      setSubmitting(false);
     }
   }
  

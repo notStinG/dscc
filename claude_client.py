@@ -209,11 +209,13 @@ def generate_plan(user, current_summary=None, feedback=None, previous_plan=None)
 
     response = client.messages.create(
         model=PLAN_MODEL,
-        max_tokens=8000,
+        max_tokens=16000,
+        thinking={"type": "between_tools"},
+        output_config={"effort": "medium"},
         system=_cached_system_block(),
         tools=[CREATE_PLAN_TOOL],
-        tool_choice={"type": "tool", "name": "create_training_plan"},
-        messages=[{"role": "user", "content": intake}],
+        tool_choice={"type": "auto"},
+        messages=[{"role": "user", "content": intake + "\n\nReply by calling the create_training_plan tool."}],
     )
 
     if response.stop_reason == "max_tokens":
